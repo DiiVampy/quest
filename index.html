@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Текстовий квест</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #00ff66;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        #console {
+            background-color: #000;
+            border: 2px solid #00ff66;
+            padding: 15px;
+            min-height: 300px;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        button {
+            background: #1e1e1e;
+            color: #00ff66;
+            border: 1px solid #00ff66;
+            padding: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button:hover {
+            background: #00ff66;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Текстовий квест</h1>
+    <div id="console"></div>
+
+<div class="buttons">
+        <button onclick="handleInput('1')">1. Відкрити</button>
+        <button onclick="handleInput('2')">2. Оглянутись</button>
+        <button onclick="handleInput('3')">3. Наліво</button>
+        <button onclick="handleInput('4')">4. Направо</button>
+        <button onclick="handleInput('5')">5. Назад</button>
+        <button onclick="handleInput('6')">6. Вперед</button>
+        <button onclick="handleInput('7')">7. Ліхтарик</button>
+        <button onclick="handleInput('8')">8. Мотузка</button>
+        <button onclick="handleInput('9')">9. Взяти</button>
+    </div>
+
+<script>
+const lines = {
+    1: "Розплющивши очі, я бачу диру в стелі, крізь яку видно небо. Не можу згадати як я тут опинився, але мені потрібно вибиратись.",
+    2: "",
+    3: "",
+    4: "Не вдається, двері зачинені.",
+    5: "Тут стіна.",
+    6: "Я немало пролетів, назад не доскочу.",
+    7: "Тут достатньо світло.",
+    8: "Прив'язав мотузку до кайла, Пробую закинути догори, за 3-тій раз вдалось. Я на поверхні.",
+    9: "Не можу докинути.",
+    10: "Добре, я взяв себе в руки.",
+    11: "Я пройшов вперед.",
+    12: "Перед собою бачу вузький прохід, і двері.",
+    13: "Нема що відкривати.",
+    14: "Я в печері, як добре що в мене нема клаустрофобії.",
+    15: "Я вернувся назад.",
+    16: "Навіть повiшатись нема де.",
+    17: "Йду направо, вздовж стіни.",
+    18: "Йду наліво, вздовж струмка.",
+    19: "Невеличка зала, зліва тече струмок, справа можна піти вздовж стіни.",
+    20: "Тут темно.",
+    21: "Я пішов напомацки. Добра новина: я знайшов ключ. Погана новина: з цієї ями більше не виберусь.",
+    22: "Включив ліхтарик.",
+    23: "Замітив яму, на дні щось поблискує.",
+    24: "Прив'язав мотузку до великого камінця і спустився.",
+    25: "Я в ямі, на землі лежить ключ і кусок мотузки.",
+    28: "Я взяв якийсь ключ і мотузку.",
+    29: "Я на вершині водопаду, спуску нема.",
+    30: "Ключ не підходить.",
+    31: "Я вибив кайлом завіси і двері впали. Я на поверхні.",
+    32: "Я зробив крок у невідомість. Добра новина:я летів. Погана новина: вниз.",
+    33: "Зв'язав дві мотузки і спустився вниз.",
+    34: "Закоротка.",
+    35: "Взяв кайло.",
+    36: "Я сів в вагонетку і поїхав. Добра новина: було весело як на американських горках. Погана новина: тормоза несправнi.",
+    37: "Я довго йшов та нарештi вийшов на поверхню.",
+    38: "Є двi вагонетки злiва i справа, прямо стежинка а бiля стiни лежить кайло.",
+    39: "GAME OVER",
+    40: "Натисніть (Відкрити) щоб почати знову.",
+    41: "Вiтаю ти виграв. Вибравшись я згадав що я мисливець за скарбами i вiд мiсцевих я дiзнався що тут є закинута шахта, зєднана з печерою. Але до входу я так i не дiйшов, бо провалився. А той ключ, я продав як антикварiат."
+};
+
+let state = {
+    location: 'Proval',
+    k: 0,   // кирка
+    m: 0,   // мотузка
+    key: 0, // ключ
+    l: 0    // ліхтарик
+};
+
+const consoleEl = document.getElementById('console');
+
+function print(text) {
+    consoleEl.innerText += text + "\n";
+    consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+function clearConsole() {
+    consoleEl.innerText = "";
+}
+
+function initGame() {
+    state = { location: 'Proval', k: 0, m: 0, key: 0, l: 0 };
+    clearConsole();
+    print(lines[1]);
+    print("\n");
+}
+function handleInput(v) {
+    if (state.location === 'G_O' || state.location === 'End') {
+        if (v === '1') initGame();
+        return;
+    }
+
+    print("\n> " + v);
+
+    switch(state.location) {
+        case 'Proval':
+            if (v==='1') {
+                if (state.key===1 && state.k!==1) print(lines[30]);
+                if (state.k===1) { print(lines[31]); state.location='End'; print(lines[41]); print(lines[40]); }
+                else print(lines[4]);
+            }
+            else if (v==='2') print(lines[12]);
+            else if (v==='3' || v==='4') print(lines[5]);
+            else if (v==='5') print(lines[6]);
+            else if (v==='6') { print(lines[11]); state.location='Potik'; }
+            else if (v==='7') print(lines[7]);
+            else if (v==='8') {
+                if (state.k===1) { print(lines[8]); state.location='End'; print(lines[41]); print(lines[40]); }
+                else print(lines[9]);
+            }
+            else if (v==='9') print(lines[10]);
+            break;
+
+        case 'Potik':
+            if (v==='1') print(lines[13]);
+            else if (v==='2') print(lines[19]);
+            else if (v==='3') { print(lines[18]); state.location='Vopad'; }
+            else if (v==='4') { print(lines[17]); state.location='Cor'; }
+            else if (v==='5') { print(lines[15]); state.location='Proval'; }
+            else if (v==='6') print(lines[5]);
+            else if (v==='7') print(lines[7]);
+            else if (v==='8') print(lines[16]);
+            else if (v==='9') print(lines[10]);
+            break;
+
+        case 'Cor':
+            if (v==='1') print(lines[13]);
+            else if (v==='2') print(state.l===1 ? lines[23] : lines[20]);
+            else if (v==='3' || v==='4') print(lines[5]);
+            else if (v==='5') { print(lines[15]); state.location='Potik'; }
+            else if (v==='6') { print(lines[21]); state.location='G_O'; print(lines[39]); print(lines[40]); }
+            else if (v==='7') { print(lines[22]); state.l=1; }
+            else if (v==='8') { print(lines[25]); state.location='Jama'; }
+            else if (v==='9') print(lines[10]);
+            break;
+
+        case 'Jama':
+            if (v==='1') print(lines[13]);
+            else if (v==='2') print(lines[27] || lines[20]);
+            else if (v==='3' || v==='4' || v==='6') print(lines[5]);
+            else if (v==='5') { print(lines[15]); state.location='Potik'; }
+            else if (v==='7') print(lines[24]);
+            else if (v==='8') print(lines[16]);
+            else if (v==='9') { print(lines[28]); state.key=1; state.m=1; }
+            break;
+
+        case 'Vopad':
+            if (v==='1') print(lines[13]);
+            else if (v==='2') print(lines[29]);
+            else if (v==='3' || v==='4') print(lines[5]);
+            else if (v==='5') { print(lines[15]); state.location='Potik'; }
+            else if (v==='6') { print(lines[32]); state.location='G_O'; print(lines[39]); print(lines[40]); }
+            else if (v==='7') print(lines[7]);
+            else if (v==='8') {
+                if (state.m===1) { print(lines[33]); state.location='Dvopad'; }
+                else print(lines[34]);
+            }
+            else if (v==='9') print(lines[10]);
+            break;
+
+        case 'Dvopad':
+            if (v==='1') print(lines[13]);
+            else if (v==='2') print(lines[38]);
+            else if (v==='3' || v==='4') { print(lines[36]); state.location='G_O'; print(lines[39]); print(lines[40]); }
+            else if (v==='5') { print(lines[15]); state.location='Potik'; }
+            else if (v==='6') { print(lines[37]); state.location='End'; print(lines[41]); print(lines[40]); }
+            else if (v==='7') print(lines[7]);
+            else if (v==='8') print(lines[16]);
+            else if (v==='9') { print(lines[35]); state.k=1; }
+            break;
+    }
+}
+
+// Підтримка натискання фізичних клавіш 1-9
+document.addEventListener('keydown', (e) => {
+    if (e.key >= '1' && e.key <= '9') {
+        handleInput(e.key);
+    }
+});
+
+initGame();
+</script>
+</body>
+</html>
