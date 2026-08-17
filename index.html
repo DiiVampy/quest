@@ -4,21 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Текстовий квест</title>
-    <style>
-        body {
+<style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
             background-color: #121212;
             color: #00ff66;
             font-family: 'Courier New', Courier, monospace;
-            padding: 20px;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
             max-width: 800px;
             margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            margin: 0 0 15px 0;
+            font-size: 24px;
+            text-align: center;
         }
         #console {
+            flex: 1; /* Займає весь вільний простір по висоті */
             background-color: #000;
             border: 2px solid #00ff66;
             padding: 15px;
-            min-height: 300px;
             white-space: pre-wrap;
+            overflow-y: auto; /* Додає вертикальну прокрутку */
             margin-bottom: 20px;
             box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
         }
@@ -26,6 +42,7 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
+            flex-shrink: 0; /* Не дає кнопкам стискатися або зміщатися */
         }
         button {
             background: #1e1e1e;
@@ -40,6 +57,28 @@
             background: #00ff66;
             color: #000;
         }
+#console::-webkit-scrollbar {
+    width: 8px;
+}
+
+#console::-webkit-scrollbar-track {
+    background: #000; /* Чорний фон треку */
+}
+
+#console::-webkit-scrollbar-thumb {
+    background: #00ff66; /* Зелений повзунок */
+    border-radius: 4px;
+}
+
+#console::-webkit-scrollbar-thumb:hover {
+    background: #00cc52; /* Темніший зелений при наведенні */
+}
+
+/* Стилізація для Firefox */
+#console {
+    scrollbar-width: thin;
+    scrollbar-color: #00ff66 #000; /* Повзунок і Трек */
+}
     </style>
 </head>
 <body>
@@ -48,15 +87,15 @@
     <div id="console"></div>
 
 <div class="buttons">
-        <button onclick="handleInput('1')">1. Відкрити</button>
-        <button onclick="handleInput('2')">2. Оглянутись</button>
-        <button onclick="handleInput('3')">3. Наліво</button>
-        <button onclick="handleInput('4')">4. Направо</button>
-        <button onclick="handleInput('5')">5. Назад</button>
-        <button onclick="handleInput('6')">6. Вперед</button>
-        <button onclick="handleInput('7')">7. Ліхтарик</button>
-        <button onclick="handleInput('8')">8. Мотузка</button>
-        <button onclick="handleInput('9')">9. Взяти</button>
+        <button onclick="handleInput('1')">Відкрити</button>
+        <button onclick="handleInput('2')">Оглянутись</button>
+        <button onclick="handleInput('3')">Наліво</button>
+        <button onclick="handleInput('4')">Направо</button>
+        <button onclick="handleInput('5')">Назад</button>
+        <button onclick="handleInput('6')">Вперед</button>
+        <button onclick="handleInput('7')">Ліхтарик</button>
+        <button onclick="handleInput('8')">Мотузка</button>
+        <button onclick="handleInput('9')">Взяти</button>
     </div>
 
 <script>
@@ -133,7 +172,7 @@ function handleInput(v) {
         return;
     }
 
-    print("\n> " + v);
+    print(">");
 
     switch(state.location) {
         case 'Proval':
